@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de conteúdos | André Calazans</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F5C46">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css?v=d477ec3aa4">
+<style>
+  .painel{padding:clamp(2rem, 5vw, 3.25rem) 0 5rem}
+  .painel h1{font-size:clamp(1.8rem, 3.4vw, 2.4rem);max-width:none;margin-bottom:.4rem}
+  .painel h2{font-size:1.35rem;max-width:none}
+  .topo-acoes{display:flex;align-items:center;gap:.75rem}
+  .link-discreto{font-size:.93rem;color:#2E3A36}
+  .caixa{background:var(--branco);border:1px solid var(--linha);padding:clamp(1.25rem, 3vw, 2rem)}
+  .login{max-width:440px;margin:clamp(1.5rem, 6vw, 4rem) auto}
+  .login .ajuda{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--linha);font-size:.9rem;color:var(--grafite)}
+  .login .ajuda ol{list-style:decimal;padding-left:1.2rem;margin:.5rem 0 0}
+  .login .ajuda li{margin-bottom:.3rem}
+
+  .campo{margin-bottom:1.25rem}
+  .campo label,.campo .rotulo{display:block;font-weight:620;font-size:.93rem;margin-bottom:.4rem}
+  .campo input[type=text],.campo input[type=email],.campo input[type=password],.campo input[type=url],.campo select,.campo textarea{
+    width:100%;font:inherit;font-size:1rem;padding:.7rem .85rem;border:1.5px solid var(--linha);border-radius:6px;background:var(--branco);color:var(--tinta);
+  }
+  .campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(31,92,70,.15)}
+  .campo textarea{min-height:360px;resize:vertical;font-family:var(--mono);font-size:.9rem;line-height:1.6}
+  .campo small{display:block;margin-top:.35rem;color:var(--grafite);font-size:.84rem}
+  .campo small.alerta{color:var(--lapis)}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem}
+  .slug-linha{display:flex;align-items:center;border:1.5px solid var(--linha);border-radius:6px;background:var(--branco);overflow:hidden}
+  .slug-linha span{font-family:var(--mono);font-size:.82rem;color:var(--grafite);padding:0 .2rem 0 .8rem;white-space:nowrap}
+  .slug-linha input{border:0 !important;box-shadow:none !important;padding-left:.2rem !important}
+
+  .segmento{display:inline-flex;border:1.5px solid var(--tinta);border-radius:6px;overflow:hidden}
+  .segmento label{margin:0;padding:.6rem 1.2rem;cursor:pointer;font-weight:620;font-size:.95rem}
+  .segmento input{position:absolute;opacity:0;pointer-events:none}
+  .segmento label:has(input:checked){background:var(--tinta);color:var(--branco)}
+  .segmento label:has(input:focus-visible){outline:2.5px solid var(--verde);outline-offset:-4px}
+
+  .yt-previa{display:flex;gap:1rem;align-items:center;margin-top:.75rem}
+  .yt-previa img{width:160px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--linha)}
+
+  .abas{display:flex;gap:.25rem;border-bottom:1.5px solid var(--linha);margin-bottom:-1.5px}
+  .aba{font:inherit;font-weight:620;font-size:.93rem;padding:.6rem 1rem;border:1.5px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;color:var(--grafite)}
+  .aba[aria-selected=true]{background:var(--branco);border-color:var(--linha);color:var(--tinta)}
+  .previa{border:1.5px solid var(--linha);border-radius:0 6px 6px 6px;background:var(--papel);padding:1.5rem clamp(1rem, 3vw, 2rem);min-height:360px}
+  .previa .leitura-cab h1{font-size:clamp(1.6rem, 3vw, 2.2rem)}
+  .guia{font-size:.84rem;color:var(--grafite);margin-top:.6rem;line-height:1.7}
+  .guia code{font-family:var(--mono);background:var(--faixa);padding:.05em .35em;border-radius:3px;color:var(--tinta)}
+
+  .acoes-form{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--linha)}
+  .check{display:flex;align-items:center;gap:.55rem;font-weight:620;margin-right:auto}
+  .check input{width:1.15rem;height:1.15rem;accent-color:var(--verde)}
+
+  .msg{padding:.85rem 1rem;margin-bottom:1.25rem;border-left:3px solid;font-size:.95rem;background:var(--branco)}
+  .msg.ok{border-color:var(--verde);color:var(--verde-escuro)}
+  .msg.erro{border-color:var(--lapis);color:#7a2c22}
+  .msg a{color:inherit;font-weight:620}
+
+  .lista-cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:2.5rem 0 1rem}
+  .linha-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--linha)}
+  .linha-item:first-child{border-top:1px solid var(--linha)}
+  .linha-item h3{font-size:1.05rem;margin-bottom:.15rem}
+  .linha-item p{margin:0;font-size:.86rem;color:var(--grafite)}
+  .etiqueta{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;padding:.25rem .5rem;border:1px solid var(--linha);border-radius:3px;white-space:nowrap}
+  .etiqueta.pub{color:var(--verde);border-color:#A9C7B5;background:#EEF5EF}
+  .etiqueta.rasc{color:var(--grafite)}
+  .botoes-linha{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
+  .mini{font:inherit;font-size:.84rem;font-weight:600;padding:.4rem .7rem;border:1.5px solid var(--linha);border-radius:5px;background:var(--branco);color:var(--tinta);cursor:pointer;text-decoration:none}
+  .mini:hover{border-color:var(--tinta)}
+  .mini.perigo:hover{border-color:var(--lapis);color:var(--lapis)}
+  .vazio-lista{color:var(--grafite);padding:1.25rem 0}
+  [hidden]{display:none !important}
+
+  @media (max-width: 700px){
+    .duas{grid-template-columns:1fr}
+    .linha-item{grid-template-columns:1fr}
+    .botoes-linha{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <strong>André Calazans</strong>
+      <span>Painel de conteúdos</span>
+    </a>
+    <div class="topo-acoes">
+      <a class="link-discreto" href="../conteudos/" target="_blank" rel="noopener">Ver no site</a>
+      <button class="btn btn-outline btn-sm" id="sair" type="button" hidden>Sair</button>
+    </div>
+  </div>
+</header>
+
+<main class="painel">
+  <div class="wrap">
+
+    <!-- ================= LOGIN ================= -->
+    <section id="tela-login" class="login" hidden>
+      <div class="caixa">
+        <h1>Entrar no painel</h1>
+        <p class="muted" style="margin-bottom:1.5rem">Publique artigos e vídeos na área de Conteúdos do site.</p>
+        <div id="msg-login"></div>
+        <form id="form-login">
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" autocomplete="username" required>
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Entrar</button>
+        </form>
+        <div class="ajuda">
+          <strong>Primeiro acesso</strong>
+          <ol>
+            <li>No Supabase, abra o projeto <em>andre-calazans-advocacia</em>.</li>
+            <li>Vá em <em>Authentication → Users → Add user → Create new user</em>.</li>
+            <li>Use o e-mail <strong>andreoliveiracalazans@gmail.com</strong>, uma senha forte e marque <em>Auto Confirm User</em>.</li>
+          </ol>
+          <p style="margin:.6rem 0 0">Esse e-mail recebe acesso de administrador automaticamente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAINEL ================= -->
+    <section id="tela-painel" hidden>
+      <div id="msg-painel"></div>
+
+      <!-- Lista -->
+      <div id="bloco-lista">
+        <div class="lista-cab" style="margin-top:0">
+          <div>
+            <h1>Conteúdos</h1>
+            <p class="muted" style="margin:0">Artigos e vídeos do site. Rascunhos não aparecem para os visitantes.</p>
+          </div>
+          <button class="btn btn-primary" id="novo" type="button">+ Novo conteúdo</button>
+        </div>
+        <div id="lista"></div>
+      </div>
+
+      <!-- Editor -->
+      <div id="bloco-editor" hidden>
+        <div class="lista-cab" style="margin-top:0">
+          <h1 id="titulo-editor">Novo conteúdo</h1>
+          <button class="btn btn-outline btn-sm" id="voltar" type="button">← Voltar para a lista</button>
+        </div>
+
+        <form id="form" class="caixa" novalidate>
+          <div class="campo">
+            <span class="rotulo">Tipo</span>
+            <div class="segmento" role="radiogroup" aria-label="Tipo de conteúdo">
+              <label><input type="radio" name="tipo" value="artigo" checked> Artigo</label>
+              <label><input type="radio" name="tipo" value="video"> Vídeo</label>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="f-titulo">Título</label>
+            <input type="text" id="f-titulo" maxlength="140" required placeholder="Ex.: Como impugnar uma conta de liquidação sem cair na preclusão">
+          </div>
+
+          <div class="duas">
+            <div class="campo">
+              <label for="f-tema">Tema</label>
+              <select id="f-tema"></select>
+            </div>
+            <div class="campo">
+              <label for="f-slug">Endereço da página</label>
+              <div class="slug-linha"><span>/conteudos/</span><input type="text" id="f-slug" required></div>
+              <small>Gerado a partir do título. Evite mudar depois de publicar.</small>
+            </div>
+          </div>
+
+          <div class="campo" id="campo-video" hidden>
+            <label for="f-video">Link do vídeo no YouTube</label>
+            <input type="url" id="f-video" placeholder="https://www.youtube.com/watch?v=...">
+            <small id="video-status">Aceita links do YouTube normais, youtu.be e Shorts.</small>
+            <div class="yt-previa" id="yt-previa" hidden><img alt="Miniatura do vídeo"><span class="muted">Miniatura que aparecerá no site.</span></div>
+          </div>
+
+          <div class="campo">
+            <label for="f-resumo">Resumo</label>
+            <input type="text" id="f-resumo" maxlength="220" placeholder="Uma ou duas frases: aparece nos cards, no Google e na prévia do WhatsApp.">
+            <small id="resumo-contador">Ideal: até 160 caracteres.</small>
+          </div>
+
+          <div class="campo">
+            <div class="abas" role="tablist">
+              <button class="aba" type="button" role="tab" aria-selected="true" data-aba="escrever" id="aba-escrever">Escrever</button>
+              <button class="aba" type="button" role="tab" aria-selected="false" data-aba="previa">Pré-visualizar</button>
+            </div>
+            <textarea id="f-texto" aria-labelledby="aba-escrever" placeholder="Escreva aqui. Deixe uma linha em branco entre os parágrafos."></textarea>
+            <div class="previa" id="previa" hidden></div>
+            <p class="guia" id="guia-texto">
+              <code>## Subtítulo</code> · <code>### Subtítulo menor</code> · <code>**negrito**</code> · <code>*itálico*</code> ·
+              <code>- item de lista</code> · <code>1. item numerado</code> · <code>&gt; citação de lei ou súmula</code> ·
+              <code>[texto](https://link)</code> · <code>| tabela | simples |</code> · um link do YouTube sozinho na linha vira um player.
+            </p>
+          </div>
+
+          <div class="acoes-form">
+            <label class="check"><input type="checkbox" id="f-publicado"> Publicar no site</label>
+            <button class="btn btn-outline" type="button" id="cancelar">Cancelar</button>
+            <button class="btn btn-primary" type="submit" id="salvar">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SUPABASE_URL, SUPABASE_KEY } from '../assets/js/supabase-config.js';
+import {
+  TEMAS, TIPOS, escapeHtml, slugify, youtubeId, youtubeThumb, videoPlayerHtml,
+  renderMarkdown, formatarData, minutosDeLeitura,
+} from '../assets/js/conteudo.js?v=d477ec3aa4';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const ACTIONS_URL = 'https://github.com/andreoliveiracalazans-alt/pjcalc/actions/workflows/conteudos.yml';
+const $ = (id) => document.getElementById(id);
+
+let itens = [];
+let editando = null; // registro em edição (null = novo)
+
+// ------------------------------------------------------------ mensagens
+function mostrar(alvo, tipo, html) {
+  $(alvo).innerHTML = html ? `<div class="msg ${tipo}" role="status">${html}</div>` : '';
+}
+function erroAmigavel(err) {
+  const m = (err && (err.message || err.error_description)) || String(err);
+  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (/Email not confirmed/i.test(m)) return 'Este e-mail ainda não foi confirmado. No Supabase, confirme o usuário em Authentication → Users.';
+  if (/blog_posts_slug_key|duplicate key/i.test(m)) return 'Já existe um conteúdo com esse endereço. Altere o campo "Endereço da página".';
+  if (/row-level security|permission denied/i.test(m)) return 'Seu usuário não tem permissão de administrador.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Não foi possível falar com o banco de dados. Verifique a internet; se persistir, o projeto no Supabase pode estar pausado.';
+  return escapeHtml(m);
+}
+
+// ------------------------------------------------------------ sessão
+async function iniciar() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return telaLogin();
+  const { data: admin, error } = await supabase.rpc('is_admin');
+  if (error || !admin) {
+    await supabase.auth.signOut();
+    telaLogin();
+    mostrar('msg-login', 'erro', error ? erroAmigavel(error) : 'Este usuário não tem permissão de administrador.');
+    return;
+  }
+  telaPainel();
+}
+
+function telaLogin() {
+  $('tela-login').hidden = false;
+  $('tela-painel').hidden = true;
+  $('sair').hidden = true;
+}
+
+async function telaPainel() {
+  $('tela-login').hidden = true;
+  $('tela-painel').hidden = false;
+  $('sair').hidden = false;
+  mostrarLista();
+  await carregar();
+}
+
+$('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  mostrar('msg-login', '', '');
+  const { error } = await supabase.auth.signInWithPassword({ email: $('email').value.trim(), password: $('senha').value });
+  if (error) return mostrar('msg-login', 'erro', erroAmigavel(error));
+  iniciar();
+});
+
+$('sair').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  telaLogin();
+});
+
+// ------------------------------------------------------------ lista
+async function carregar() {
+  $('lista').innerHTML = '<p class="vazio-lista">Carregando…</p>';
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('id, slug, title, category, tipo, published, published_at, created_at, updated_at')
+    .order('created_at', { ascending: false });
+  if (error) {
+    $('lista').innerHTML = '';
+    return mostrar('msg-painel', 'erro', erroAmigavel(error));
+  }
+  itens = data || [];
+  desenharLista();
+}
+
+function desenharLista() {
+  if (!itens.length) {
+    $('lista').innerHTML = '<p class="vazio-lista">Nenhum conteúdo ainda. Clique em <strong>+ Novo conteúdo</strong> para começar.</p>';
+    return;
+  }
+  $('lista').innerHTML = itens.map((i) => {
+    const tipo = TIPOS[i.tipo] ? i.tipo : 'artigo';
+    const data = i.published && i.published_at ? `Publicado em ${formatarData(i.published_at)}` : `Criado em ${formatarData(i.created_at)}`;
+    return `<div class="linha-item">
+      <span class="etiqueta ${i.published ? 'pub' : 'rasc'}">${i.published ? 'Publicado' : 'Rascunho'}</span>
+      <div>
+        <h3>${escapeHtml(i.title)}</h3>
+        <p>${TIPOS[tipo].rotulo} · ${escapeHtml(i.category || 'Sem tema')} · ${data}</p>
+      </div>
+      <div class="botoes-linha">
+        ${i.published ? `<a class="mini" href="../conteudos/${encodeURIComponent(i.slug)}/" target="_blank" rel="noopener">Ver</a>` : ''}
+        <button class="mini" type="button" data-acao="editar" data-id="${i.id}">Editar</button>
+        <button class="mini" type="button" data-acao="alternar" data-id="${i.id}">${i.published ? 'Despublicar' : 'Publicar'}</button>
+        <button class="mini perigo" type="button" data-acao="excluir" data-id="${i.id}">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('lista').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-acao]');
+  if (!b) return;
+  const item = itens.find((i) => i.id === b.dataset.id);
+  if (!item) return;
+  mostrar('msg-painel', '', '');
+
+  if (b.dataset.acao === 'editar') return abrirEditor(item.id);
+
+  if (b.dataset.acao === 'alternar') {
+    const publicar = !item.published;
+    const mudanca = { published: publicar };
+    if (publicar && !item.published_at) mudanca.published_at = new Date().toISOString();
+    const { error } = await supabase.from('blog_posts').update(mudanca).eq('id', item.id);
+    if (error) return mostrar('msg-painel', 'erro', erroAmigavel(error));
+    mostrar('msg-painel', 'ok', avisoPublicacao(publicar ? 'publicado' : 'despublicado'));
+    return carregar();
+  }
+
+  if (b.dataset.acao === 'excluir') {
+    if (!confirm(`Excluir definitivamente "${item.title}"? Esta ação não pode ser desfeita.`)) return;
+    const { error } = await supabase.from('blog_posts').delete().eq('id', item.id);
+    if (error) return mostrar('msg-painel', 'erro', erroAmigavel(error));
+    mostrar('msg-painel', 'ok', avisoPublicacao('excluído'));
+    return carregar();
+  }
+});
+
+function avisoPublicacao(acao) {
+  return `Conteúdo ${acao}. O site é atualizado automaticamente em até 1 hora. ` +
+    `Para atualizar agora: <a href="${ACTIONS_URL}" target="_blank" rel="noopener">GitHub → Actions → Gerar conteúdos → Run workflow</a>.`;
+}
+
+// ------------------------------------------------------------ editor
+$('f-tema').innerHTML = TEMAS.map((t) => `<option>${escapeHtml(t)}</option>`).join('');
+
+function tipoAtual() {
+  return document.querySelector('input[name=tipo]:checked').value;
+}
+
+function mostrarLista() {
+  $('bloco-lista').hidden = false;
+  $('bloco-editor').hidden = true;
+  editando = null;
+}
+
+async function abrirEditor(id) {
+  mostrar('msg-painel', '', '');
+  $('form').reset();
+  $('f-slug').dataset.tocado = '';
+  editando = null;
+  if (id) {
+    const { data, error } = await supabase.from('blog_posts').select('*').eq('id', id).single();
+    if (error) return mostrar('msg-painel', 'erro', erroAmigavel(error));
+    editando = data;
+    document.querySelector(`input[name=tipo][value=${data.tipo === 'video' ? 'video' : 'artigo'}]`).checked = true;
+    $('f-titulo').value = data.title || '';
+    $('f-slug').value = data.slug || '';
+    $('f-slug').dataset.tocado = 'sim';
+    if (data.category && !TEMAS.includes(data.category)) {
+      $('f-tema').insertAdjacentHTML('beforeend', `<option>${escapeHtml(data.category)}</option>`);
+    }
+    $('f-tema').value = data.category || TEMAS[0];
+    $('f-resumo').value = data.excerpt || '';
+    $('f-video').value = data.video_url || '';
+    $('f-texto').value = data.content || '';
+    $('f-publicado').checked = !!data.published;
+  }
+  $('titulo-editor').textContent = id ? 'Editar conteúdo' : 'Novo conteúdo';
+  $('bloco-lista').hidden = true;
+  $('bloco-editor').hidden = false;
+  trocarAba('escrever');
+  atualizarTipo();
+  atualizarContador();
+  window.scrollTo({ top: 0 });
+  $('f-titulo').focus();
+}
+
+$('novo').addEventListener('click', () => abrirEditor(null));
+$('voltar').addEventListener('click', () => { mostrarLista(); carregar(); });
+$('cancelar').addEventListener('click', () => { mostrarLista(); carregar(); });
+
+$('f-titulo').addEventListener('input', () => {
+  if (!$('f-slug').dataset.tocado) $('f-slug').value = slugify($('f-titulo').value);
+});
+$('f-slug').addEventListener('input', () => { $('f-slug').dataset.tocado = 'sim'; });
+$('f-slug').addEventListener('blur', () => { $('f-slug').value = slugify($('f-slug').value); });
+
+document.querySelectorAll('input[name=tipo]').forEach((r) => r.addEventListener('change', atualizarTipo));
+function atualizarTipo() {
+  const video = tipoAtual() === 'video';
+  $('campo-video').hidden = !video;
+  $('f-texto').placeholder = video
+    ? 'Opcional, mas recomendado: resumo do vídeo, pontos principais ou transcrição. O texto ajuda o Google a encontrar o vídeo.'
+    : 'Escreva aqui. Deixe uma linha em branco entre os parágrafos.';
+  atualizarVideo();
+}
+
+$('f-video').addEventListener('input', atualizarVideo);
+function atualizarVideo() {
+  const url = $('f-video').value.trim();
+  const id = youtubeId(url);
+  const st = $('video-status');
+  $('yt-previa').hidden = !id;
+  if (id) {
+    $('yt-previa').querySelector('img').src = youtubeThumb(id);
+    st.textContent = 'Link reconhecido.';
+    st.className = '';
+  } else if (url) {
+    st.textContent = 'Não reconheci esse link como um vídeo do YouTube.';
+    st.className = 'alerta';
+  } else {
+    st.textContent = 'Aceita links do YouTube normais, youtu.be e Shorts.';
+    st.className = '';
+  }
+}
+
+$('f-resumo').addEventListener('input', atualizarContador);
+function atualizarContador() {
+  const n = $('f-resumo').value.length;
+  const el = $('resumo-contador');
+  el.textContent = n ? `${n} caracteres${n > 160 ? ' — acima de 160, o Google pode cortar o final.' : '.'}` : 'Ideal: até 160 caracteres. Se ficar vazio, uso o início do texto.';
+  el.className = n > 160 ? 'alerta' : '';
+}
+
+// abas Escrever | Pré-visualizar
+document.querySelectorAll('.aba').forEach((a) => a.addEventListener('click', () => trocarAba(a.dataset.aba)));
+function trocarAba(aba) {
+  document.querySelectorAll('.aba').forEach((a) => a.setAttribute('aria-selected', a.dataset.aba === aba ? 'true' : 'false'));
+  const previa = aba === 'previa';
+  $('f-texto').hidden = previa;
+  $('guia-texto').hidden = previa;
+  $('previa').hidden = !previa;
+  if (previa) desenharPrevia();
+}
+
+function desenharPrevia() {
+  const tipo = tipoAtual();
+  const titulo = $('f-titulo').value.trim() || 'Título do conteúdo';
+  const resumo = $('f-resumo').value.trim();
+  const tema = $('f-tema').value;
+  const texto = $('f-texto').value;
+  $('previa').innerHTML = `
+    <div class="leitura">
+      <div class="leitura-cab">
+        <p class="card-rotulo">${TIPOS[tipo].rotulo} · ${escapeHtml(tema)}</p>
+        <h1>${escapeHtml(titulo)}</h1>
+        ${resumo ? `<p class="lede">${escapeHtml(resumo)}</p>` : ''}
+        <p class="autoria"><span>Por <strong>André Calazans</strong>, OAB/RJ 171.150</span>${tipo === 'artigo' ? `<span>${minutosDeLeitura(texto)} min de leitura</span>` : ''}</p>
+      </div>
+      <hr class="divisor">
+      ${tipo === 'video' ? (videoPlayerHtml($('f-video').value, titulo) || '<p class="muted">Informe o link do YouTube para ver o player.</p>') : ''}
+      <div class="texto-artigo">${renderMarkdown(texto) || '<p class="muted">Nada escrito ainda.</p>'}</div>
+    </div>`;
+}
+
+// player na pré-visualização
+document.addEventListener('click', (e) => {
+  const play = e.target.closest('.video-play');
+  if (!play) return;
+  const caixa = play.closest('.video');
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube-nocookie.com/embed/${caixa.dataset.yt}?autoplay=1&rel=0`;
+  iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+  iframe.allowFullscreen = true;
+  caixa.replaceChildren(iframe);
+});
+
+// salvar
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  mostrar('msg-painel', '', '');
+  const tipo = tipoAtual();
+  const titulo = $('f-titulo').value.trim();
+  const slug = slugify($('f-slug').value || titulo);
+  const videoUrl = $('f-video').value.trim();
+  const texto = $('f-texto').value.trim();
+  const publicar = $('f-publicado').checked;
+
+  const problemas = [];
+  if (!titulo) problemas.push('informe o título');
+  if (!slug) problemas.push('informe o endereço da página');
+  if (tipo === 'video' && !youtubeId(videoUrl)) problemas.push('informe um link válido do YouTube');
+  if (tipo === 'artigo' && !texto) problemas.push('escreva o texto do artigo');
+  if (problemas.length) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return mostrar('msg-painel', 'erro', `Para salvar, ${problemas.join(', ')}.`);
+  }
+
+  const registro = {
+    tipo,
+    title: titulo,
+    slug,
+    category: $('f-tema').value,
+    excerpt: $('f-resumo').value.trim() || null,
+    content: texto,
+    video_url: tipo === 'video' ? videoUrl : null,
+    published: publicar,
+  };
+  if (publicar && !(editando && editando.published_at)) registro.published_at = new Date().toISOString();
+
+  $('salvar').disabled = true;
+  const consulta = editando
+    ? supabase.from('blog_posts').update(registro).eq('id', editando.id)
+    : supabase.from('blog_posts').insert(registro);
+  const { error } = await consulta;
+  $('salvar').disabled = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (error) return mostrar('msg-painel', 'erro', erroAmigavel(error));
+
+  mostrarLista();
+  mostrar('msg-painel', 'ok', publicar ? avisoPublicacao('salvo e publicado') : 'Rascunho salvo. Ele não aparece no site até você marcar "Publicar no site".');
+  carregar();
+});
+
+iniciar();
+</script>
+</body>
+</html>

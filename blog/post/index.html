@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Artigos e vídeos | André Calazans</title>
+<meta name="robots" content="noindex">
+<script>
+  // Endereço antigo: blog/post/?slug=xxx  →  novo: conteudos/xxx/
+  (function () {
+    var slug = new URLSearchParams(location.search).get('slug');
+    location.replace('../../conteudos/' + (slug ? encodeURIComponent(slug) + '/' : ''));
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../../conteudos/"></noscript>
+</head>
+<body>
+<p>O blog agora fica em <a href="../../conteudos/">Conteúdos</a>.</p>
+</body>
+</html>

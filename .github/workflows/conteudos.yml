@@ -1,0 +1,52 @@
+# Gera as páginas de Conteúdos (artigos e vídeos) a partir do Supabase.
+# Roda sozinho de hora em hora e pode ser acionado na hora em
+# Actions → "Gerar conteúdos" → "Run workflow".
+name: Gerar conteúdos
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "assets/css/**"
+      - "assets/js/**"
+      - ".github/workflows/conteudos.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gerar-conteudos
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Gerar páginas
+        env:
+          SITE_URL: https://andrecalazans.com.br/
+        run: node scripts/gerar-conteudos.mjs
+
+      - name: Publicar alterações
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nenhuma alteração para publicar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A conteudos index.html sitemap.xml 404.html admin/index.html
+          git commit -m "Atualiza conteúdos publicados"
+          git pull --rebase --autostash
+          git push
